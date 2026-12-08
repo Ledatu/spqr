@@ -271,6 +271,7 @@ func (s *DBPool) traverseHostsMatchCB(clid uint, key kr.ShardKey, hosts []config
 		for retry := 0; retry < s.AcquireRetryCount; retry++ {
 			sh, err = s.pool.ConnectionHost(clid, key, host)
 			if err != nil {
+				sh = nil
 
 				s.cache.MarkUnmatched(tsa, host.Address, host.AZ, false, err.Error())
 
@@ -294,7 +295,7 @@ func (s *DBPool) traverseHostsMatchCB(clid uint, key kr.ShardKey, hosts []config
 				break
 			} else {
 				spqrlog.Zero.Error().
-					Err(err).
+					Str("reason", "tcp_not_established").
 					Str("host", host.Address).
 					Str("az", host.AZ).
 					Uint("client", clid).
@@ -304,6 +305,7 @@ func (s *DBPool) traverseHostsMatchCB(clid uint, key kr.ShardKey, hosts []config
 					/* Uhh, this may be fatal.. */
 					return nil
 				}
+				sh = nil
 			}
 		}
 		/* sh == nil should be equivalent for err != nil check here
@@ -392,9 +394,9 @@ func (s *DBPool) selectShardHost(clid uint, key kr.ShardKey, hosts []config.Host
 		messages = append(messages, fmt.Sprintf("host %s: %s", host, reason))
 	}
 
-	roleType := "replica"
+	roleType := "read-only session"
 	if primary {
-		roleType = "primary"
+		roleType = "read-write session"
 	}
 	return nil, fmt.Errorf("shard %s: failed to find %s within %s", key.Name, roleType, strings.Join(messages, ";"))
 }

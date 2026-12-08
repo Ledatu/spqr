@@ -51,3 +51,13 @@ We have a [Telegram chat](https://t.me/+jMGhyjwicpI3ZWQy) to discuss SPQR usage 
 ## License
 
 The SPQR source code is distributed under the PostgreSQL Global Development Group License.
+
+### TCP checkout validation
+
+On the `perf/router-parse-cache` production branch, `dbpool_recheck_tcp: true`
+checks the underlying kernel TCP state for both plain and TLS backend sessions.
+Closed sockets are discarded before TSA inspection. Acquisition exhaustion returns
+no connection; a discarded socket is never used by the callback. Retries remain
+bounded by `dbpool_acquire_retry_count` and occur before business SQL. This does
+not change host lists, select replicas or replay statements. Build a compatible
+image before enabling this setting for a TLS backend.
