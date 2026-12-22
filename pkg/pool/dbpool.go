@@ -302,8 +302,12 @@ func (s *DBPool) traverseHostsMatchCB(clid uint, key kr.ShardKey, hosts []config
 					Int("retry", retry).
 					Msg("rechecking connection unsuccessful, dropping")
 				if err := s.pool.Discard(sh); err != nil {
-					/* Uhh, this may be fatal.. */
-					return nil
+					// Discard has already removed the connection and released
+					// its pool slot. A dead socket can fail while sending TLS
+					// close_notify; continue the bounded checkout attempts.
+					spqrlog.Zero.Warn().Err(err).
+						Str("host", host.Address).
+						Msg("dead connection closed with an error after removal")
 				}
 				sh = nil
 			}
