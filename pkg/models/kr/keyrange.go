@@ -28,7 +28,7 @@ type KeyRange struct {
 	ShardID      string
 	ID           string
 	Distribution string
-	IsLocked     *bool //if nil then is not checked lock state in qdb
+	IsLocked     *bool // if nil then is not checked lock state in qdb
 	ColumnTypes  []string
 	Version      int
 }
@@ -230,22 +230,14 @@ func CmpRangesLess(bound KeyRangeBound, key KeyRangeBound, types []string) bool 
 		case qdb.ColumnTypeUinteger:
 			i1 := bound[i].(uint64)
 			i2 := key[i].(uint64)
-			if i1 == i2 {
-				// continue
-			} else if i1 < i2 {
-				return true
-			} else {
-				return false
+			if i1 != i2 {
+				return i1 < i2
 			}
 		case qdb.ColumnTypeInteger:
 			i1 := bound[i].(int64)
 			i2 := key[i].(int64)
-			if i1 == i2 {
-				// continue
-			} else if i1 < i2 {
-				return true
-			} else {
-				return false
+			if i1 != i2 {
+				return i1 < i2
 			}
 		case qdb.ColumnTypeUUID:
 			fallthrough

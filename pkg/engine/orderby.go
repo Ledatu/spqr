@@ -15,8 +15,7 @@ func ProcessOrderBy(data [][][]byte, colOrder map[string]int, order lyx.Node) ([
 		spqrlog.Zero.Debug().Str("data", string(r[0])).Msg("print row before")
 	}
 
-	switch order.(type) {
-	case *lyx.SortBy:
+	if _, typeMatched := order.(*lyx.SortBy); typeMatched {
 		ord := order.(*lyx.SortBy)
 		var asc_desc int
 

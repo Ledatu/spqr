@@ -22,7 +22,7 @@ func TestTranDropKeyRange(t *testing.T) {
 	err = tranMngr.DropKeyRange(ctx, "kr1")
 	is.NoError(err)
 
-	//check statements in manager state
+	// check statements in manager state
 	expected := []*proto.MetaTransactionGossipCommand{
 		{DropKeyRange: &proto.DropKeyRangeGossip{
 			Id: []string{"kr2"},

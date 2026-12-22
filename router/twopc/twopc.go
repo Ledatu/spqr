@@ -33,7 +33,7 @@ func ExecuteTwoPhaseCommit(q qdb.DCStateKeeper, clid uint, s server.Server) (txs
 	gid := uid7.String()
 
 	/* Store our intentions in state keeper */
-	/* XXX: we actually accept nil as valid DCStateKeeper, so be carefull */
+	/* XXX: we actually accept nil as valid DCStateKeeper, so be careful */
 	shs := []string{}
 
 	for _, dsh := range s.Datashards() {
@@ -74,7 +74,7 @@ func ExecuteTwoPhaseCommit(q qdb.DCStateKeeper, clid uint, s server.Server) (txs
 		}
 	}
 
-	/* XXX: we actually accept nil as valid DCStateKeeper, so be carefull */
+	/* XXX: we actually accept nil as valid DCStateKeeper, so be careful */
 	if q != nil {
 		if err := q.ChangeTxStatus(gid, qdb.TwoPhaseP2); err != nil {
 			return txstatus.TXERR, err

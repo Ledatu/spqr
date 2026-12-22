@@ -219,8 +219,7 @@ func (sh *Conn) Receive() (pgproto3.BackendMessage, error) {
 	if err != nil {
 		return nil, err
 	}
-	switch v := msg.(type) {
-	case *pgproto3.ReadyForQuery:
+	if v, typeMatched := msg.(*pgproto3.ReadyForQuery); typeMatched {
 		sh.dataPending = false
 		sh.sync_out++
 		sh.status = txstatus.TXStatus(v.TxStatus)
@@ -522,8 +521,7 @@ func (sh *Conn) fire(q string) error {
 				Type("type", msg).
 				Msg("shard rollback response")
 
-			switch v := msg.(type) {
-			case *pgproto3.ReadyForQuery:
+			if v, typeMatched := msg.(*pgproto3.ReadyForQuery); typeMatched {
 				if v.TxStatus == byte(txstatus.TXIDLE) {
 					sh.SetTxStatus(txstatus.TXStatus(v.TxStatus))
 					return nil

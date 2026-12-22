@@ -68,7 +68,7 @@ func (lc *Coordinator) SyncReferenceRelations(ctx context.Context, relNames []*r
 		// XXX: should we ignore the command/error here?
 		destShards := rel.ShardIds
 		if !slices.Contains(rel.ShardIds, destShard) {
-			destShards = append(rel.ShardIds, destShard)
+			destShards = append(destShards, destShard)
 		}
 
 		if err = datatransfers.SyncReferenceRelation(ctx, fromShard, destShard, rel, lc.qdb); err != nil {

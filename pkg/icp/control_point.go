@@ -34,23 +34,23 @@ var (
 	}
 )
 
-func getAction(A *spqrparser.ICPointAction) func() {
-	switch A.Act {
+func getAction(action *spqrparser.ICPointAction) func() {
+	switch action.Act {
 	case "panic":
 		return defaultPanicAction
 	case "sleep":
-		if A.Timeout == time.Duration(0) {
+		if action.Timeout == time.Duration(0) {
 			return defaultSleepAction
 		}
 		return func() {
-			time.Sleep(A.Timeout)
+			time.Sleep(action.Timeout)
 		}
 	default:
 		return defaultPanicAction
 	}
 }
 
-func DefineICP(name string, A *spqrparser.ICPointAction) error {
+func DefineICP(name string, action *spqrparser.ICPointAction) error {
 	mu.Lock()
 	defer mu.Unlock()
 
@@ -62,7 +62,7 @@ func DefineICP(name string, A *spqrparser.ICPointAction) error {
 	}
 
 	/* OK */
-	cpsMp[name] = getAction(A)
+	cpsMp[name] = getAction(action)
 
 	return nil
 }

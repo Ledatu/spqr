@@ -190,9 +190,9 @@ func TestValidateKeyRangeForModify_lock_fail(t *testing.T) {
 	is.NoError(err)
 	err = tranMngr1.ExecNoTran(ctx)
 	is.NoError(err)
-	//lock unknown
+	// lock unknown
 	is.Error(meta.ValidateKeyRangeForModify(ctx, mngr, kr1))
-	//not locked
+	// not locked
 	is.Error(meta.ValidateKeyRangeForModify(ctx, mngr, kr1_not_locked))
 }
 

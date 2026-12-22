@@ -46,7 +46,7 @@ func ReplayLogs(host string, port string, user string, db string, file string) e
 	sessionsMessageBuffer := map[int](chan workloadlog.TimedMessage){}
 	var wg sync.WaitGroup
 	for {
-		//read next
+		// read next
 		msg, err := parseFile(f)
 		if err != nil {
 			if err == io.EOF {
@@ -62,7 +62,7 @@ func ReplayLogs(host string, port string, user string, db string, file string) e
 			go startNewSession(host, port, user, db, sessionsMessageBuffer[msg.Session], &wg)
 		}
 
-		//send to session
+		// send to session
 		sessionsMessageBuffer[msg.Session] <- msg
 	}
 	wg.Wait()
@@ -176,7 +176,7 @@ func parseFile(f *os.File) (workloadlog.TimedMessage, error) {
 		Msg:       nil,
 	}
 
-	//timestamp
+	// timestamp
 	timeb := make([]byte, 15)
 	_, err := f.Read(timeb)
 	if err != nil {
@@ -188,7 +188,7 @@ func parseFile(f *os.File) (workloadlog.TimedMessage, error) {
 		return tm, err
 	}
 
-	//session
+	// session
 	rawSes := make([]byte, 4)
 
 	_, err = f.Read(rawSes)
@@ -198,7 +198,7 @@ func parseFile(f *os.File) (workloadlog.TimedMessage, error) {
 
 	sesNum := int(binary.BigEndian.Uint32(rawSes) - 4)
 
-	//header
+	// header
 	tip := make([]byte, 1)
 
 	_, err = f.Read(tip)
@@ -206,7 +206,7 @@ func parseFile(f *os.File) (workloadlog.TimedMessage, error) {
 		return tm, err
 	}
 
-	//size
+	// size
 	rawSize := make([]byte, 4)
 
 	_, err = f.Read(rawSize)
@@ -216,7 +216,7 @@ func parseFile(f *os.File) (workloadlog.TimedMessage, error) {
 
 	msgSize := int(binary.BigEndian.Uint32(rawSize) - 4)
 
-	//message
+	// message
 	msg := make([]byte, msgSize)
 	_, err = f.Read(msg)
 	if err != nil {

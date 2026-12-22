@@ -132,8 +132,7 @@ func (qr *ProxyQrouter) planInsertV1(
 				}
 
 				for i, colRef := range subS.TargetList {
-					switch cc := colRef.(type) {
-					case *lyx.ColumnRef:
+					if cc, ok := colRef.(*lyx.ColumnRef); ok {
 
 						/* Check if this is actual sharding column reference.
 						* Currently, only single-column case is supported.
@@ -416,7 +415,7 @@ func (qr *ProxyQrouter) planQueryV1(
 			return nil, rerrors.ErrComplexQuery
 		}
 
-		/* we will have inital sql as bottom-level slice, because we need to
+		/* we will have initial sql as bottom-level slice, because we need to
 		* know which tuples actually got inserted */
 
 		execTargets := p.ExecutionTargets()
@@ -943,8 +942,7 @@ func (qr *ProxyQrouter) addSortToPlan(
 	spqrlog.Zero.Debug().
 		Msgf("plan select sort postprocessing %+v", p)
 
-	switch stmt := rm.Stmt.(type) {
-	case *lyx.Select:
+	if stmt, ok := rm.Stmt.(*lyx.Select); ok {
 		/* This currently support sorting for one column. */
 		for _, n := range stmt.SortClause {
 			switch sb := n.(type) {
@@ -986,8 +984,7 @@ func (qr *ProxyQrouter) addSortToPlan(
 				}
 				columnOff := -1
 				for i, tle := range stmt.TargetList {
-					switch cf := tle.(type) {
-					case *lyx.ColumnRef:
+					if cf, ok := tle.(*lyx.ColumnRef); ok {
 						if cf.ColName == colRef.ColName {
 							columnOff = i
 						}
@@ -1083,8 +1080,7 @@ func (qr *ProxyQrouter) addLimitToPlan(
 	spqrlog.Zero.Debug().
 		Msgf("plan select limit postprocessing %+v", p)
 
-	switch stmt := rm.Stmt.(type) {
-	case *lyx.Select:
+	if stmt, ok := rm.Stmt.(*lyx.Select); ok {
 		if stmt.Limit == nil {
 			return p, nil
 		}

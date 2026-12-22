@@ -30,12 +30,12 @@ func NewMetaTransaction(qdbTransaction qdb.QdbTransaction) *MetaTransaction {
 	return &MetaTransaction{TransactionId: qdbTransaction.Id()}
 }
 
-func innerFromProto(TransactionId string, MetaCmdList []*proto.MetaTransactionGossipCommand) (*MetaTransaction, error) {
-	if tranId, err := uuid.Parse(TransactionId); err != nil {
+func innerFromProto(transactionID string, metaCmdList []*proto.MetaTransactionGossipCommand) (*MetaTransaction, error) {
+	if tranId, err := uuid.Parse(transactionID); err != nil {
 		return nil, err
 	} else {
 		return &MetaTransaction{TransactionId: tranId,
-			Operations: NewMetaTransactionChunk(MetaCmdList),
+			Operations: NewMetaTransactionChunk(metaCmdList),
 		}, nil
 	}
 }
@@ -111,7 +111,7 @@ func checkCommandPart(part googleProto.Message, current int, target int) int {
 		return current
 	}
 	v := reflect.ValueOf(part)
-	if v.Kind() == reflect.Ptr && !v.IsNil() {
+	if v.Kind() == reflect.Pointer && !v.IsNil() {
 		if current != GR_UNKNOWN {
 			return GR_ERROR
 		} else {

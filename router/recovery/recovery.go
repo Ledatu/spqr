@@ -197,8 +197,7 @@ func (d *TwoPCWatchDog) DeployQueryOnShard(serv shard.ShardHostInstance, s strin
 		if err != nil {
 			return err
 		}
-		switch msg.(type) {
-		case *pgproto3.ReadyForQuery:
+		if _, typeMatched := msg.(*pgproto3.ReadyForQuery); typeMatched {
 			return nil
 		}
 	}

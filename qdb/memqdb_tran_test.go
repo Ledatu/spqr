@@ -178,7 +178,7 @@ func TestMemQdbTransactions(t *testing.T) {
 			err = memqdb.BeginTransaction(ctx, tran1)
 			is.NoError(err)
 			statements := []QdbStatement{}
-			_ = tran1.Append(statements) //handling this error was skipped intentionally
+			_ = tran1.Append(statements) // handling this error was skipped intentionally
 			err = memqdb.CommitTransaction(ctx, tran1)
 			is.EqualError(err, fmt.Sprintf("invalid transaction %s: transaction %s haven't statements", tran1.Id(), tran1.Id()))
 		})

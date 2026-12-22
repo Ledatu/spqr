@@ -90,7 +90,7 @@ func MockShard(name string) conn.DBInstance {
 // Returns:
 // - None.
 func TestDifferentPasswordsForDifferentShards(t *testing.T) {
-	//init test data
+	// init test data
 	assert := assert.New(t)
 
 	br_md5 := MockBackendRule()
@@ -102,7 +102,7 @@ func TestDifferentPasswordsForDifferentShards(t *testing.T) {
 	shard1 := MockShard(shardName1)
 	shard2 := MockShard(shardName2)
 
-	//check md5
+	// check md5
 	err := auth.AuthBackend(shard1, br_md5, message_md5)
 	assert.NoError(err)
 
@@ -115,7 +115,7 @@ func TestDifferentPasswordsForDifferentShards(t *testing.T) {
 	assert.NotEqual(md1, buf.String(), "Passwords` hashes must be different")
 	buf.Reset()
 
-	//check clear text
+	// check clear text
 	err = auth.AuthBackend(shard1, br_clear, message_clear)
 	assert.NoError(err)
 
@@ -127,7 +127,7 @@ func TestDifferentPasswordsForDifferentShards(t *testing.T) {
 	assert.NoError(err)
 	assert.NotEqual(md1, buf.String(), "Passwords must be different")
 
-	//clean test data
+	// clean test data
 	buf.Reset()
 }
 
@@ -151,7 +151,7 @@ func TestDifferentPasswordsForDifferentShards(t *testing.T) {
 // Returns:
 // - None.
 func TestSamePasswordForOneShard(t *testing.T) {
-	//init test data
+	// init test data
 	assert := assert.New(t)
 
 	br_md5 := MockBackendRule()
@@ -162,7 +162,7 @@ func TestSamePasswordForOneShard(t *testing.T) {
 
 	shard1 := MockShard(shardName1)
 
-	//check md5
+	// check md5
 	err := auth.AuthBackend(shard1, br_md5, message_md5)
 	assert.NoError(err)
 
@@ -175,7 +175,7 @@ func TestSamePasswordForOneShard(t *testing.T) {
 	assert.Equal(md1, buf.String(), "Passwords` hashes must match")
 	buf.Reset()
 
-	//check clear text
+	// check clear text
 	err = auth.AuthBackend(shard1, br_clear, message_clear)
 	assert.NoError(err)
 
@@ -187,7 +187,7 @@ func TestSamePasswordForOneShard(t *testing.T) {
 	assert.NoError(err)
 	assert.Equal(md1, buf.String(), "Passwords must match")
 
-	//clean test data
+	// clean test data
 	buf.Reset()
 }
 
@@ -205,7 +205,7 @@ func TestSamePasswordForOneShard(t *testing.T) {
 // Returns:
 // - None.
 func TestErrorWhenNoPasswordForShard(t *testing.T) {
-	//init test data
+	// init test data
 	assert := assert.New(t)
 
 	br_md5 := MockBackendRule()
@@ -216,15 +216,15 @@ func TestErrorWhenNoPasswordForShard(t *testing.T) {
 
 	shard := MockShard("unexisting")
 
-	//check md5
+	// check md5
 	err := auth.AuthBackend(shard, br_md5, message_md5)
 	assert.Error(err, "Can`t connect to the shard without password")
 
-	//check clear text
+	// check clear text
 	err = auth.AuthBackend(shard, br_clear, message_clear)
 	assert.Error(err, "Can`t connect to the shard without password")
 
-	//clean test data
+	// clean test data
 	buf.Reset()
 }
 
@@ -241,7 +241,7 @@ func TestErrorWhenNoPasswordForShard(t *testing.T) {
 // Returns:
 // - None.
 func TestCanConnectWithDefaultRule(t *testing.T) {
-	//init test data
+	// init test data
 	authRule_md5 := &config.AuthBackendCfg{
 		Password: "12345",
 	}
@@ -270,15 +270,15 @@ func TestCanConnectWithDefaultRule(t *testing.T) {
 
 	shard := MockShard("unexisting")
 
-	//check md5
+	// check md5
 	err := auth.AuthBackend(shard, br_md5, message_md5)
 	assert.NoError(err, "Couldn`t connect to the shard with default rule")
 
-	//check clear text
+	// check clear text
 	err = auth.AuthBackend(shard, br_clear, message_clear)
 	assert.NoError(err, "Couldn`t connect to the shard with default rule")
 
-	//clean test data
+	// clean test data
 	buf.Reset()
 }
 
@@ -298,7 +298,7 @@ func TestCanConnectWithDefaultRule(t *testing.T) {
 // Returns:
 // - None.
 func TestDifferentPasswordsForRuleAndDefault(t *testing.T) {
-	//init test data
+	// init test data
 	br_md5 := MockBackendRule()
 	br_md5.DefaultAuthRule = &config.AuthBackendCfg{
 		Password: "12345",
@@ -316,7 +316,7 @@ func TestDifferentPasswordsForRuleAndDefault(t *testing.T) {
 	shard1 := MockShard(shardName1)
 	shard2 := MockShard("unexisting")
 
-	//check md5
+	// check md5
 	err := auth.AuthBackend(shard1, br_md5, message_md5)
 
 	assert.NoError(err)
@@ -329,7 +329,7 @@ func TestDifferentPasswordsForRuleAndDefault(t *testing.T) {
 	assert.NotEqual(md1, buf.String(), "Passwords` hashes must be different")
 	buf.Reset()
 
-	//check clear text
+	// check clear text
 	err = auth.AuthBackend(shard1, br_clear, message_clear)
 
 	assert.NoError(err)
@@ -341,7 +341,7 @@ func TestDifferentPasswordsForRuleAndDefault(t *testing.T) {
 	assert.NoError(err)
 	assert.NotEqual(md1, buf.String(), "Passwords must be different")
 
-	//clean test data
+	// clean test data
 	buf.Reset()
 }
 

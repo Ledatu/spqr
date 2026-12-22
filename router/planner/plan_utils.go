@@ -314,8 +314,7 @@ func CheckRelationIsRoutable(ctx context.Context, mgr meta.EntityMgr, node *lyx.
 	/* Collect column entries list from create statement */
 	for _, elt := range node.TableElts {
 		// hashing function name unneeded for column matching purpose
-		switch q := elt.(type) {
-		case *lyx.TableElt:
+		if q, typeMatched := elt.(*lyx.TableElt); typeMatched {
 			entries[q.ColName] = struct{}{}
 		}
 	}

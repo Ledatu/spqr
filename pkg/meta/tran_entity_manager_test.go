@@ -70,19 +70,19 @@ func TestTranGetDistribution(t *testing.T) {
 		ds2 := distributions.NewDistribution("ds2", []string{"integer"})
 		err = tranMngr.CreateDistribution(ctx, ds1)
 		is.NoError(err)
-		//NO COMMIT QDB!!!
+		// NO COMMIT QDB!!!
 		err = tranMngr.CreateDistribution(ctx, ds2)
 		is.NoError(err)
-		//NO COMMIT QDB!!!
+		// NO COMMIT QDB!!!
 
-		//check List
+		// check List
 		actualList, err := tranMngr.ListDistributions(ctx)
 		is.NoError(err)
 		is.Len(actualList, 3)
 		is.Equal(map[string]*distributions.Distribution{"ds1": ds1, "ds2": ds2, "ds0": ds0},
 			map[string]*distributions.Distribution{actualList[0].Id: actualList[0], actualList[1].Id: actualList[1], actualList[2].Id: actualList[2]})
 
-		//check Get
+		// check Get
 		actual1, err := tranMngr.GetDistribution(ctx, "ds1")
 		is.NoError(err)
 		is.Equal(ds1, actual1)
@@ -110,23 +110,23 @@ func TestTranGetDistribution(t *testing.T) {
 		ds2 := distributions.NewDistribution("ds2", []string{"integer"})
 		err = tranMngr.CreateDistribution(ctx, ds1)
 		is.NoError(err)
-		//NO COMMIT QDB!!!
+		// NO COMMIT QDB!!!
 		err = tranMngr.CreateDistribution(ctx, ds2)
 		is.NoError(err)
-		//NO COMMIT QDB!!!
+		// NO COMMIT QDB!!!
 		err = tranMngr.DropDistribution(ctx, "ds2")
 		is.NoError(err)
-		//NO COMMIT QDB!!!
+		// NO COMMIT QDB!!!
 		err = tranMngr.DropDistribution(ctx, "ds0")
 		is.NoError(err)
-		//NO COMMIT QDB!!!
+		// NO COMMIT QDB!!!
 
-		//check List
+		// check List
 		actualList, err := tranMngr.ListDistributions(ctx)
 		is.NoError(err)
 		is.Equal([]*distributions.Distribution{ds1}, actualList)
 
-		//check Get
+		// check Get
 		_, err = tranMngr.GetDistribution(ctx, "ds2")
 		is.EqualError(err, "distribution \"ds2\" not found")
 		_, err = tranMngr.GetDistribution(ctx, "ds0")
@@ -194,16 +194,16 @@ func TestTranGetKeyRange(t *testing.T) {
 		err = meta.ValidateKeyRangeForCreate(ctx, tranMngr, kr2)
 		is.NoError(err)
 		err = tranMngr.CreateKeyRange(ctx, kr2)
-		//NO COMMIT QDB!!!
+		// NO COMMIT QDB!!!
 		is.NoError(err)
 		err = tranMngr.CreateKeyRange(ctx, kr2Ds2)
-		//NO COMMIT QDB!!!
+		// NO COMMIT QDB!!!
 		is.NoError(err)
 		err = tranMngr.CreateKeyRange(ctx, kr2Double)
-		//NO COMMIT QDB!!!
+		// NO COMMIT QDB!!!
 		is.EqualError(err, "key range kr2 already present in qdb")
 
-		//check List
+		// check List
 		actualList, err := tranMngr.ListKeyRanges(ctx, "ds1")
 		is.NoError(err)
 		is.Equal([]*kr.KeyRange{kr2, kr1}, actualList)
@@ -211,7 +211,7 @@ func TestTranGetKeyRange(t *testing.T) {
 		is.NoError(err)
 		is.Equal([]*kr.KeyRange{kr2Ds2}, actualList)
 
-		//check Get
+		// check Get
 		_, err = tranMngr.GetKeyRange(ctx, "kr1DOUBLE")
 		is.EqualError(err, "there is no key range kr1DOUBLE")
 		_, err = tranMngr.GetKeyRange(ctx, "kr1")
@@ -253,11 +253,11 @@ func TestTranGetKeyRange(t *testing.T) {
 		is.NoError(err)
 		err = tranMngr.CreateKeyRange(ctx, kr2)
 		is.NoError(err)
-		//NO COMMIT QDB!!!
+		// NO COMMIT QDB!!!
 
 		kr1.Version = 1
 		kr2.Version = 1
-		//drop all kr one by one
+		// drop all kr one by one
 		actualList, err := tranMngr.ListKeyRanges(ctx, "ds1")
 		is.NoError(err)
 		is.Equal([]*kr.KeyRange{kr2, kr1}, actualList)

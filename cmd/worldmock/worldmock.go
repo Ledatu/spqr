@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"net"
-	"os"
 	"strings"
 	"time"
 
@@ -66,13 +65,11 @@ func (w *WorldMock) Run() error {
 	for {
 		select {
 		case <-ctx.Done():
-			os.Exit(1)
+			return ctx.Err()
 		case c := <-cChan:
 
 			go func() {
-				if err := w.serv(c); err != nil {
-					spqrlog.Zero.Error().Err(err).Msg("")
-				}
+				spqrlog.Zero.Error().Err(w.serv(c)).Msg("")
 			}()
 
 		}
@@ -119,7 +116,8 @@ func (w *WorldMock) serv(netconn net.Conn) error {
 			_ = cl.ReplyDebugNotice("you are receiving the message from the mock world shard")
 		}
 
-		if len(q) >= 3 && strings.ToUpper(q[0:3]) == "SET" {
+		switch {
+		case len(q) >= 3 && strings.ToUpper(q[0:3]) == "SET":
 
 			return flusher([]pgproto3.BackendMessage{
 				&pgproto3.CommandComplete{CommandTag: []byte("SET")},
@@ -127,7 +125,7 @@ func (w *WorldMock) serv(netconn net.Conn) error {
 					TxStatus: byte(txstatus.TXIDLE),
 				},
 			})
-		} else if len(q) >= 4 && strings.ToUpper(q[0:4]) == "SHOW" {
+		case len(q) >= 4 && strings.ToUpper(q[0:4]) == "SHOW":
 
 			return flusher([]pgproto3.BackendMessage{
 				&pgproto3.RowDescription{Fields: []pgproto3.FieldDescription{
@@ -147,7 +145,7 @@ func (w *WorldMock) serv(netconn net.Conn) error {
 					TxStatus: byte(txstatus.TXIDLE),
 				},
 			})
-		} else {
+		default:
 
 			var msgs []pgproto3.BackendMessage
 			if sendDesc {

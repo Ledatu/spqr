@@ -41,8 +41,7 @@ func waitRFQ(fr *pgproto3.Frontend) error {
 		if msg, err := fr.Receive(); err != nil {
 			return err
 		} else {
-			switch msg.(type) {
-			case *pgproto3.ReadyForQuery:
+			if _, typeMatched := msg.(*pgproto3.ReadyForQuery); typeMatched {
 				return nil
 			}
 		}

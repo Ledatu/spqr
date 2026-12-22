@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"log"
 	"net"
-	"os"
 
 	"github.com/jackc/pgx/v5/pgproto3"
 )
@@ -54,7 +53,7 @@ func (p *Proxy) Run() error {
 	for {
 		select {
 		case <-ctx.Done():
-			os.Exit(1)
+			return ctx.Err()
 		case c := <-cChan:
 
 			go func() {

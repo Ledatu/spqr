@@ -302,8 +302,12 @@ func (s *DBPool) traverseHostsMatchCB(clid uint, key kr.ShardKey, hosts []config
 					Int("retry", retry).
 					Msg("rechecking connection unsuccessful, dropping")
 				if err := s.pool.Discard(sh); err != nil {
-					/* Uhh, this may be fatal.. */
-					return nil
+					// Discard has already removed the connection and released
+					// its pool slot. A dead socket can fail while sending TLS
+					// close_notify; continue the bounded checkout attempts.
+					spqrlog.Zero.Warn().Err(err).
+						Str("host", host.Address).
+						Msg("dead connection closed with an error after removal")
 				}
 				sh = nil
 			}
@@ -504,11 +508,12 @@ func (s *DBPool) BuildHostOrder(key kr.ShardKey, targetSessionAttrs tsa.TSA) ([]
 	for _, host := range s.shardMapping[key.Name].HostsAZ() {
 		cr, ok := s.cache.Match(targetSessionAttrs, host.Address, host.AZ)
 		if ok {
-			if !cr.Alive {
+			switch {
+			case !cr.Alive:
 				deadCache = append(deadCache, host)
-			} else if cr.Match {
+			case cr.Match:
 				posCache = append(posCache, host)
-			} else {
+			default:
 				negCache = append(negCache, host)
 			}
 		} else {
@@ -547,7 +552,8 @@ func (s *DBPool) BuildHostOrder(key kr.ShardKey, targetSessionAttrs tsa.TSA) ([]
 		})
 	}
 
-	hostOrder = append(posCache, negCache...)
+	hostOrder = append(hostOrder, posCache...)
+	hostOrder = append(hostOrder, negCache...)
 	hostOrder = append(hostOrder, deadCache...)
 	return hostOrder, nil
 }

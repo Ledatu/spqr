@@ -40,9 +40,10 @@ func GetParams(paramsFormatCodes []int16, bindParams [][]byte) []int16 {
 	paramsLen := len(bindParams)
 
 	/* https://github.com/postgres/postgres/blob/c65bc2e1d14a2d4daed7c1921ac518f2c5ac3d17/src/backend/tcop/pquery.c#L664-L691 */ /* #no-spell-check-line */
-	if len(paramsFormatCodes) > 1 {
+	switch {
+	case len(paramsFormatCodes) > 1:
 		queryParamsFormatCodes = paramsFormatCodes
-	} else if len(paramsFormatCodes) == 1 {
+	case len(paramsFormatCodes) == 1:
 
 		/* single format specified, use for all columns */
 		queryParamsFormatCodes = make([]int16, paramsLen)
@@ -50,7 +51,7 @@ func GetParams(paramsFormatCodes []int16, bindParams [][]byte) []int16 {
 		for i := range paramsLen {
 			queryParamsFormatCodes[i] = paramsFormatCodes[0]
 		}
-	} else {
+	default:
 		/* use default format for all columns */
 		queryParamsFormatCodes = make([]int16, paramsLen)
 		for i := range paramsLen {

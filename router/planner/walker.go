@@ -46,8 +46,7 @@ func PlanTargetList(ctx context.Context, rm *rmeta.RoutingMetadataContext, plr Q
 
 		case *lyx.AExprNot:
 			/* inspect our arg. If this is pg_is_in_recovery, apply NOT */
-			switch arg := e.Arg.(type) {
-			case *lyx.FuncApplication:
+			if arg, typeMatched := e.Arg.(*lyx.FuncApplication); typeMatched {
 				if arg.Name == "pg_is_in_recovery" {
 					p = plan.Combine(p, &plan.VirtualPlan{})
 					virtualRowCols = append(virtualRowCols,
@@ -74,7 +73,8 @@ func PlanTargetList(ctx context.Context, rm *rmeta.RoutingMetadataContext, plr Q
 		case *lyx.FuncApplication:
 
 			/* for queries, that need to access data on shard, ignore these "virtual" func.	 */
-			if e.Name == "pg_is_in_recovery" {
+			switch {
+			case e.Name == "pg_is_in_recovery":
 				p = plan.Combine(p, &plan.VirtualPlan{})
 				virtualRowCols = append(virtualRowCols,
 					pgproto3.FieldDescription{
@@ -93,7 +93,7 @@ func PlanTargetList(ctx context.Context, rm *rmeta.RoutingMetadataContext, plr Q
 					virtualRowVals = append(virtualRowVals, []byte{byte('t')})
 				}
 				continue
-			} else if e.Name == virtual.VirtualFuncIsReady {
+			case e.Name == virtual.VirtualFuncIsReady:
 				p = plan.Combine(p, &plan.VirtualPlan{})
 				virtualRowCols = append(virtualRowCols,
 					pgproto3.FieldDescription{
@@ -112,7 +112,7 @@ func PlanTargetList(ctx context.Context, rm *rmeta.RoutingMetadataContext, plr Q
 					virtualRowVals = append(virtualRowVals, []byte{byte('f')})
 				}
 				continue
-			} else if e.Name == virtual.VirtualFuncHosts {
+			case e.Name == virtual.VirtualFuncHosts:
 				p = plan.Combine(p, &plan.VirtualPlan{})
 				virtualRowCols = append(virtualRowCols,
 					pgproto3.FieldDescription{
@@ -155,7 +155,7 @@ func PlanTargetList(ctx context.Context, rm *rmeta.RoutingMetadataContext, plr Q
 				}
 
 				continue
-			} else if e.Name == "current_setting" && len(e.Args) == 1 {
+			case e.Name == "current_setting" && len(e.Args) == 1:
 				if val, ok := e.Args[0].(*lyx.AExprSConst); ok && val.Value == "transaction_read_only" {
 					p = plan.Combine(p, &plan.VirtualPlan{})
 					virtualRowCols = append(virtualRowCols,
@@ -260,8 +260,7 @@ func PlanTargetList(ctx context.Context, rm *rmeta.RoutingMetadataContext, plr Q
 		}
 	}
 
-	switch q := p.(type) {
-	case *plan.VirtualPlan:
+	if q, typeMatched := p.(*plan.VirtualPlan); typeMatched {
 		q.TTS = &tupleslot.TupleTableSlot{
 			Desc: virtualRowCols,
 			Raw:  [][][]byte{virtualRowVals},
@@ -271,9 +270,9 @@ func PlanTargetList(ctx context.Context, rm *rmeta.RoutingMetadataContext, plr Q
 	return p, nil
 }
 
-func PlanWithClause(ctx context.Context, rm *rmeta.RoutingMetadataContext, plr QueryPlanner, WithClause []*lyx.CommonTableExpr) (plan.Plan, error) {
+func PlanWithClause(ctx context.Context, rm *rmeta.RoutingMetadataContext, plr QueryPlanner, withClause []*lyx.CommonTableExpr) (plan.Plan, error) {
 	var p plan.Plan
-	for _, cte := range WithClause {
+	for _, cte := range withClause {
 		if tmp, err := plr.PlanQueryTopLevel(ctx, rm, cte.SubQuery); err != nil {
 			return nil, err
 		} else {

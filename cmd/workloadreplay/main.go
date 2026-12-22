@@ -7,7 +7,7 @@ import (
 )
 
 var (
-	//replay cmd
+	// replay cmd
 	host   string
 	port   string
 	user   string

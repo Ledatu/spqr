@@ -419,7 +419,7 @@ const (
 )
 
 const (
-	//key range for default shard
+	// key range for default shard
 	DEFAULT_KEY_RANGE_SUFFIX = "DEFAULT"
 )
 

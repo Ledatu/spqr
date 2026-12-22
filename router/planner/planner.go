@@ -50,8 +50,7 @@ func (p *PlannerV2) Ready() bool {
 func PlanCreateTable(ctx context.Context, rm *rmeta.RoutingMetadataContext, v *lyx.CreateTable) (*plan.ScatterPlan, error) {
 	if distributionId := rm.SPH.AutoDistribution(); distributionId != "" {
 
-		switch q := v.TableRv.(type) {
-		case *lyx.RangeVar:
+		if q, typeMatched := v.TableRv.(*lyx.RangeVar); typeMatched {
 
 			/* pre-attach relation to its distribution
 			 * sic! this is not transactional nor abortable
@@ -200,8 +199,7 @@ func CalculateRoutingListTupleItemValue(
 		return nil, err
 	}
 
-	switch q := v.(type) {
-	case rmeta.ParamRef:
+	if q, typeMatched := v.(rmeta.ParamRef); typeMatched {
 
 		// TODO: switch column type here
 		// only works for one value
@@ -653,8 +651,7 @@ func (plr *PlannerV2) RetrieveTuples(
 	ctx context.Context,
 	rm *rmeta.RoutingMetadataContext,
 	n lyx.Node) (*tupleslot.TupleTableSlot, error) {
-	switch q := n.(type) {
-	case *lyx.FuncApplication:
+	if q, typeMatched := n.(*lyx.FuncApplication); typeMatched {
 		if virtual.IsVirtualFuncName(q.Name) {
 			tts, err := MetadataVirtualFunctionCall(ctx, rm, q.Name, q.Args)
 			return tts, err

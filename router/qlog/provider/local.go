@@ -18,10 +18,10 @@ func NewLocalQlog() *LocalQlog {
 func (dw *LocalQlog) DumpQuery(ctx context.Context, fname string, q string) error {
 
 	// TODO: use
-	//ctxQLog, cf := context.WithTimeout(ctx, time.Second * 5)
-	//defer cf()
+	// ctxQLog, cf := context.WithTimeout(ctx, time.Second * 5)
+	// defer cf()
 	//
-	//ctxQLog.Deadline()
+	// ctxQLog.Deadline()
 
 	file, err := os.OpenFile(fname, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 

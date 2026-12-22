@@ -270,7 +270,8 @@ func (rm *RoutingMetadataContext) ComputeRoutingExpr(
 
 			buf := hashfunction.EncodeUInt64(uint64(lExpr))
 
-			localAcc := append(acc, buf...)
+			localAcc := acc
+			localAcc = append(localAcc, buf...)
 
 			if err := rec(localAcc, i+1); err != nil {
 				return err

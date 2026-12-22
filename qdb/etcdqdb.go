@@ -471,9 +471,9 @@ func (q *EtcdQDB) ListAllKeyRanges(ctx context.Context) ([]*KeyRange, error) {
 func (q *EtcdQDB) internalNoWaitLockKeyRange(ctx context.Context, keyRangeId string) (*KeyRange, error) {
 	resp, err := q.cli.Txn(ctx).
 		If(
-			//check exists key range lock
+			// check exists key range lock
 			clientv3.Compare(clientv3.Version(LockPath(keyRangeNodePath(keyRangeId))), "=", 0),
-			//check exists key range
+			// check exists key range
 			clientv3.Compare(clientv3.Version(keyRangeNodePath(keyRangeId)), ">", 0),
 		).
 		Then(
@@ -1036,7 +1036,7 @@ func (q *EtcdQDB) AddShard(ctx context.Context, shard *Shard) error {
 	}
 	resp, err := q.cli.Txn(ctx).
 		If(
-			//check exists shard with key
+			// check exists shard with key
 			clientv3.Compare(clientv3.Version(shardNodePath(shard.ID)), "=", 0),
 		).
 		Then(

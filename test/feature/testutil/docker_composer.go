@@ -64,7 +64,7 @@ type Composer interface {
 	GetFile(service, path string) (io.ReadCloser, error)
 	// CheckIfFileExist Checks if file exists
 	CheckIfFileExist(service, path string) (bool, error)
-	//The external port that the internalPort is mapped to
+	// The external port that the internalPort is mapped to
 	GetMappedPort(testHost string, internalPort string) (uint, error)
 }
 
@@ -343,8 +343,7 @@ func (dc *DockerComposer) RunAsyncCommand(service string, cmd string) error {
 		return fmt.Errorf("no such service: %s", service)
 	}
 	execCfg := container.ExecOptions{
-		Detach: true,
-		Cmd:    []string{shell, "-c", cmd},
+		Cmd: []string{shell, "-c", cmd},
 	}
 	execResp, err := dc.api.ContainerExecCreate(context.Background(), cont.ID, execCfg)
 	if err != nil {
