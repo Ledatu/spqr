@@ -26,7 +26,7 @@ type TopologyKeeper interface {
 	DeleteRouter(ctx context.Context, rID string) error
 	// DeleteRouter removes all routers from the cluster
 	DeleteRouterAll(ctx context.Context) error
-	//ListRouters lists the routers of the cluster
+	// ListRouters lists the routers of the cluster
 	ListRouters(ctx context.Context) ([]*Router, error)
 	// OpenRouter changes the state of the router to online, making it usable for query execution.
 	OpenRouter(ctx context.Context, rID string) error
@@ -48,7 +48,7 @@ type TransferXactKeeper interface {
 }
 
 type TXManager interface {
-	//batch execution
+	// batch execution
 	ExecNoTransaction(ctx context.Context, operations []QdbStatement) error
 	CommitTransaction(ctx context.Context, transaction *QdbTransaction) error
 	BeginTransaction(ctx context.Context, transaction *QdbTransaction) error

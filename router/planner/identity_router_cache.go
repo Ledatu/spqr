@@ -34,7 +34,7 @@ func (cir *CachedIdRange) nextVal() (int64, bool) {
 		return res, true
 	} else if cir.idRange.Left == cir.idRange.Right {
 		res := cir.idRange.Left
-		cir.idRange = nil //the range is over
+		cir.idRange = nil // the range is over
 		return res, true
 	}
 	return 0, false

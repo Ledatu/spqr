@@ -48,7 +48,7 @@ func ParseComment(comm string) (map[string]string, error) {
 		// skip colon symbol
 		j++
 
-		//skip spaces after colon
+		// skip spaces after colon
 		for ; j < len(comm) && unicode.IsSpace(rune(comm[j])); j++ {
 		}
 

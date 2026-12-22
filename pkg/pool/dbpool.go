@@ -508,11 +508,12 @@ func (s *DBPool) BuildHostOrder(key kr.ShardKey, targetSessionAttrs tsa.TSA) ([]
 	for _, host := range s.shardMapping[key.Name].HostsAZ() {
 		cr, ok := s.cache.Match(targetSessionAttrs, host.Address, host.AZ)
 		if ok {
-			if !cr.Alive {
+			switch {
+			case !cr.Alive:
 				deadCache = append(deadCache, host)
-			} else if cr.Match {
+			case cr.Match:
 				posCache = append(posCache, host)
-			} else {
+			default:
 				negCache = append(negCache, host)
 			}
 		} else {
@@ -551,7 +552,8 @@ func (s *DBPool) BuildHostOrder(key kr.ShardKey, targetSessionAttrs tsa.TSA) ([]
 		})
 	}
 
-	hostOrder = append(posCache, negCache...)
+	hostOrder = append(hostOrder, posCache...)
+	hostOrder = append(hostOrder, negCache...)
 	hostOrder = append(hostOrder, deadCache...)
 	return hostOrder, nil
 }

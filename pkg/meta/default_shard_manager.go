@@ -49,10 +49,10 @@ func DefaultRangeLowerBound(colTypes []string) (kr.KeyRangeBound, error) {
 	return lowerBound, nil
 }
 
-func (manager *DefaultShardManager) keyRangeDefault(DefaultShardId string) (*kr.KeyRange, error) {
+func (manager *DefaultShardManager) keyRangeDefault(defaultShardID string) (*kr.KeyRange, error) {
 	if lowerBound, err := DefaultRangeLowerBound(manager.distribution.ColTypes); err == nil {
 		keyRange := &kr.KeyRange{
-			ShardID:      DefaultShardId,
+			ShardID:      defaultShardID,
 			ID:           DefaultKeyRangeId(manager.distribution),
 			Distribution: manager.distribution.Id,
 			ColumnTypes:  manager.distribution.ColTypes,

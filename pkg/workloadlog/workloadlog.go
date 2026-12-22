@@ -251,7 +251,8 @@ func EncodeMessage(tm TimedMessage) ([]byte, error) {
 	binSessionNum := make([]byte, 4)
 	binary.BigEndian.PutUint32(binSessionNum, uint32(tm.Session))
 
-	data := append(binTime, binSessionNum...)
+	binTime = append(binTime, binSessionNum...)
+	data := binTime
 	data = append(data, binMsg...)
 	return data, nil
 }

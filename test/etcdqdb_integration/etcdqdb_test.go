@@ -201,7 +201,7 @@ func TestTransactions(t *testing.T) {
 			}
 			err := db.ExecNoTransaction(ctx, statements)
 			is.NoError(err)
-			//check execution
+			// check execution
 			result, err := db.Client().Get(ctx, "test1")
 			is.NoError(err)
 			is.Equal("val1", string(result.Kvs[0].Value))
@@ -213,24 +213,24 @@ func TestTransactions(t *testing.T) {
 			is.Equal(0, len(result.Kvs))
 		})
 		t.Run("2 sequential runs", func(t *testing.T) {
-			//run1
+			// run1
 			statements := []qdb.QdbStatement{
 				{CmdType: qdb.CMD_PUT, Key: "test3", Value: "val3"},
 			}
 			err := db.ExecNoTransaction(ctx, statements)
 			is.NoError(err)
-			//check execution 1
+			// check execution 1
 			result, err := db.Client().Get(ctx, "test3")
 			is.NoError(err)
 			is.Equal("val3", string(result.Kvs[0].Value))
-			//run2
+			// run2
 			statements = []qdb.QdbStatement{
 				{CmdType: qdb.CMD_PUT, Key: "test1", Value: "val1"},
 				{CmdType: qdb.CMD_DELETE, Key: "test3"},
 			}
 			err = db.ExecNoTransaction(ctx, statements)
 			is.NoError(err)
-			//check execution 2
+			// check execution 2
 			result, err = db.Client().Get(ctx, "test1")
 			is.NoError(err)
 			is.Equal("val1", string(result.Kvs[0].Value))
@@ -258,7 +258,7 @@ func TestTransactions(t *testing.T) {
 			is.NoError(err)
 			err = db.CommitTransaction(ctx, tran)
 			is.NoError(err)
-			//check execution
+			// check execution
 			result, err := db.Client().Get(ctx, "test1")
 			is.NoError(err)
 			is.Equal("val1", string(result.Kvs[0].Value))
@@ -310,7 +310,7 @@ func TestTransactions(t *testing.T) {
 			err = db.BeginTransaction(ctx, tran1)
 			is.NoError(err)
 			statements := []qdb.QdbStatement{}
-			_ = tran1.Append(statements) //handling this error was skipped intentionally
+			_ = tran1.Append(statements) // handling this error was skipped intentionally
 			err = db.CommitTransaction(ctx, tran1)
 			is.EqualError(err, fmt.Sprintf("invalid transaction %s: transaction %s haven't statements", tran1.Id(), tran1.Id()))
 		})

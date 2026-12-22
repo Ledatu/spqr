@@ -115,7 +115,7 @@ func NewRouter(ctx context.Context, ns string) (*InstanceImpl, error) {
 		return nil, fmt.Errorf("init frontend TLS: %w", err)
 	}
 
-	//workload writer
+	// workload writer
 	batchSize := config.RouterConfig().WorkloadBatchSize
 	if batchSize == 0 {
 		batchSize = 1000000

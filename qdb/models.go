@@ -91,9 +91,9 @@ type Shard struct {
 	RawHosts []string `json:"hosts"` // format host:port:availability_zone
 }
 
-func NewShard(ID string, hosts []string) *Shard {
+func NewShard(id string, hosts []string) *Shard {
 	return &Shard{
-		ID:       ID,
+		ID:       id,
 		RawHosts: hosts,
 	}
 }

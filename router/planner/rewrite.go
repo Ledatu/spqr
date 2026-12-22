@@ -330,11 +330,12 @@ func findMatchingClosingParenthesis(query string, openPos int) int {
 		char := query[i]
 
 		// Handle string literals
-		if !inDoubleQuote && char == '\'' {
+		switch {
+		case !inDoubleQuote && char == '\'':
 			inSingleQuote = !inSingleQuote
-		} else if !inSingleQuote && char == '"' {
+		case !inSingleQuote && char == '"':
 			inDoubleQuote = !inDoubleQuote
-		} else if !inSingleQuote && !inDoubleQuote {
+		case !inSingleQuote && !inDoubleQuote:
 			// Only count parentheses outside of string literals
 			switch char {
 			case '(':
@@ -354,11 +355,11 @@ func findMatchingClosingParenthesis(query string, openPos int) int {
 func InsertSequenceValue(ctx context.Context,
 	query string,
 	columns []string,
-	ColumnSequenceMapping map[string]string,
+	columnSequenceMapping map[string]string,
 	idCache IdentityRouterCache,
 ) (string, error) {
 
-	for colName, seqName := range ColumnSequenceMapping {
+	for colName, seqName := range columnSequenceMapping {
 		if slices.Contains(columns, colName) {
 			continue
 		}
@@ -383,15 +384,12 @@ func InsertSequenceValue(ctx context.Context,
 func getMaxPrepStmtId(s lyx.Node) int {
 	ret := 1
 
-	switch ins := s.(type) {
-	case *lyx.Insert:
+	if ins, typeMatched := s.(*lyx.Insert); typeMatched {
 		if ins.SubSelect != nil {
-			switch q := ins.SubSelect.(type) {
-			case *lyx.ValueClause:
+			if q, typeMatched := ins.SubSelect.(*lyx.ValueClause); typeMatched {
 				for _, v := range q.Values {
 					for _, el := range v {
-						switch val := el.(type) {
-						case *lyx.ParamRef:
+						if val, typeMatched := el.(*lyx.ParamRef); typeMatched {
 							if val.Number+1 > ret {
 								ret = val.Number + 1
 							}
@@ -407,12 +405,12 @@ func getMaxPrepStmtId(s lyx.Node) int {
 
 func InsertSequenceParamRef(ctx context.Context,
 	query string,
-	ColumnSequenceMapping map[string]string,
+	columnSequenceMapping map[string]string,
 	stmt lyx.Node,
 	def *prepstatement.PreparedStatementDefinition,
 ) (string, error) {
 
-	for colName, seqName := range ColumnSequenceMapping {
+	for colName, seqName := range columnSequenceMapping {
 
 		newQuery, err := RewriteReferenceRelationAutoIncInsert(query, colName, func() (string, error) {
 			// what param ref is max for given query?

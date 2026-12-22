@@ -41,7 +41,7 @@ type SessionParamsHolder interface {
 	SetShowNoticeMsg(level string, val bool)
 	ShowNoticeMsg() bool
 
-	/* Statement level makes sence? */
+	/* Statement level makes sense? */
 	SetMaintainParams(level string, val bool)
 	MaintainParams() bool
 

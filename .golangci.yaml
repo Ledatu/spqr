@@ -1,6 +1,12 @@
 version: "2"
 
 linters:
+  enable:
+    - govet
+    - errcheck
+    - staticcheck
+    - gocritic
+    - misspell
   exclusions:
     paths:
       - yacc/console/lex.go

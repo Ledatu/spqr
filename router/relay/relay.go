@@ -205,8 +205,7 @@ shardLoop:
 			replyMsg = shardReplyMsg
 		}
 		/* If prepared statement is not actually deployed by backend, return quickly */
-		switch replyMsg.(type) {
-		case *pgproto3.ErrorResponse:
+		if _, typeMatched := replyMsg.(*pgproto3.ErrorResponse); typeMatched {
 			break shardLoop
 		}
 	}
@@ -241,8 +240,7 @@ var ErrMatchShardError = fmt.Errorf("failed to match datashard")
 // TODO : unit tests
 func (rst *RelayStateImpl) initExecutor(p plan.Plan, deployTx bool) error {
 
-	switch q := p.(type) {
-	case *plan.VirtualPlan:
+	if q, typeMatched := p.(*plan.VirtualPlan); typeMatched {
 		if q.SubPlan == nil {
 			return nil
 		}
@@ -524,11 +522,9 @@ func (rst *RelayStateImpl) relayParsePrepared(ctx context.Context, currentMsg *p
 	* or select __spqr__virtual_func()? ?*/
 	switch parsed := stmt.(type) {
 	case *lyx.Insert:
-		switch parsed.SubSelect.(type) {
-		case *lyx.ValueClause:
+		if _, typeMatched := parsed.SubSelect.(*lyx.ValueClause); typeMatched {
 
-			switch rf := parsed.TableRef.(type) {
-			case *lyx.RangeVar:
+			if rf, typeMatched := parsed.TableRef.(*lyx.RangeVar); typeMatched {
 				qualName := rfqn.RelationFQNFromRangeRangeVar(rf)
 				if ds, err := rm.GetRelationDistribution(ctx, qualName); err != nil {
 					return err
@@ -546,8 +542,7 @@ func (rst *RelayStateImpl) relayParsePrepared(ctx context.Context, currentMsg *p
 		}
 	case *lyx.Select:
 		if len(parsed.TargetList) == 1 {
-			switch tle := parsed.TargetList[0].(type) {
-			case *lyx.FuncApplication:
+			if tle, typeMatched := parsed.TargetList[0].(*lyx.FuncApplication); typeMatched {
 				if virtual.IsVirtualFuncName(tle.Name) {
 					// ok
 					rst.Client().StorePreparedStatement(def)
@@ -632,8 +627,7 @@ func (rst *RelayStateImpl) ProcessExtendedBuffer(ctx context.Context) error {
 
 	anyPrepStmt := ""
 	for _, msg := range rst.xBuf {
-		switch q := msg.(type) {
-		case *pgproto3.Bind:
+		if q, typeMatched := msg.(*pgproto3.Bind); typeMatched {
 			if anyPrepStmt == "" {
 				anyPrepStmt = q.PreparedStatement
 			} else if anyPrepStmt != q.PreparedStatement {
@@ -965,7 +959,7 @@ func (rst *RelayStateImpl) ProcessExtendedBuffer(ctx context.Context) error {
 			var err error
 
 			if currentMsg.Portal == "" {
-				/* NB: unnamed portals are quite different is a sence of that they are
+				/* NB: unnamed portals are quite different is a sense of that they are
 				* auto-closed on new bind msgs
 				* From PostgreSQL doc:
 				* Named portals must be explicitly closed before
@@ -1023,12 +1017,10 @@ func (rst *RelayStateImpl) Parse(query string, doCaching bool) (parser.ParseStat
 		return nil, "", err
 	}
 
-	switch stm := rst.qp.Stmt().(type) {
-	case *lyx.Insert:
+	if stm, typeMatched := rst.qp.Stmt().(*lyx.Insert); typeMatched {
 		// load columns from information schema
 		if len(stm.Columns) == 0 {
-			switch rv := stm.TableRef.(type) {
-			case *lyx.RangeVar:
+			if rv, typeMatched := stm.TableRef.(*lyx.RangeVar); typeMatched {
 				cptr := rst.Qr.SchemaCache()
 				if cptr != nil {
 					var schemaErr error

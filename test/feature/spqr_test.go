@@ -728,7 +728,7 @@ func (tctx *testContext) stepHostIsStopped(service string) error {
 		return fmt.Errorf("failed to stop service %s: %s", service, err)
 	}
 
-	//wait for the container to change state from "running".  stop operation and changing state is async
+	// wait for the container to change state from "running".  stop operation and changing state is async
 	checkNotRunningService := func() bool {
 		if state, err := tctx.composer.ContainerState(service); err != nil {
 			return false
@@ -1442,7 +1442,7 @@ func InitializeScenario(s *godog.ScenarioContext, t *testing.T, debug bool) {
 	tctx.debug = debug
 
 	s.Before(func(ctx context.Context, scenario *godog.Scenario) (context.Context, error) {
-		//tctx.cleanup()
+		// tctx.cleanup()
 		tctx.composerEnv = []string{
 			"ROUTER_CONFIG=/spqr/test/feature/conf/router.yaml",
 			"COORDINATOR_CONFIG=/spqr/test/feature/conf/coordinator.yaml",

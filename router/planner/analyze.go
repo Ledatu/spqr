@@ -122,8 +122,7 @@ func analyzeWhereClause(ctx context.Context, expr lyx.Node, rm *rmeta.RoutingMet
 	/* lyx.ResTarget is unexpected here */
 	case *lyx.AExprIn:
 
-		switch lft := texpr.Expr.(type) {
-		case *lyx.ColumnRef:
+		if lft, typeMatched := texpr.Expr.(*lyx.ColumnRef); typeMatched {
 
 			alias, colname := lft.TableAlias, lft.ColName
 
@@ -165,8 +164,7 @@ func analyzeWhereClause(ctx context.Context, expr lyx.Node, rm *rmeta.RoutingMet
 			// else  error out?
 
 			/* simple key-value pair */
-			switch right := texpr.Right.(type) {
-			case *lyx.ColumnRef:
+			if right, typeMatched := texpr.Right.(*lyx.ColumnRef); typeMatched {
 
 				alias, colname := right.TableAlias, right.ColName
 				// TBD: postpone routing from here to root of parsing tree
@@ -215,8 +213,7 @@ func analyzeWhereClause(ctx context.Context, expr lyx.Node, rm *rmeta.RoutingMet
 						// maybe we should consider not only first arg.
 						// however, consider only it
 
-						switch argexpr := right.Args[0].(type) {
-						case *lyx.SubLink:
+						if argexpr, typeMatched := right.Args[0].(*lyx.SubLink); typeMatched {
 
 							// ignore all errors.
 							return analyzeSelectStmt(ctx, argexpr.SubSelect, rm)
@@ -273,8 +270,7 @@ func analyzeWhereClause(ctx context.Context, expr lyx.Node, rm *rmeta.RoutingMet
 				// maybe we should consider not only first arg.
 				// however, consider only it
 
-				switch argexpr := texpr.Args[0].(type) {
-				case *lyx.SubLink:
+				if argexpr, typeMatched := texpr.Args[0].(*lyx.SubLink); typeMatched {
 
 					// ignore all errors.
 					return AnalyzeQueryV1(ctx, rm, argexpr.SubSelect)
@@ -289,8 +285,8 @@ func analyzeWhereClause(ctx context.Context, expr lyx.Node, rm *rmeta.RoutingMet
 	return nil
 }
 
-func AnalyzeWithClause(ctx context.Context, rm *rmeta.RoutingMetadataContext, WithClause []*lyx.CommonTableExpr) error {
-	for _, cte := range WithClause {
+func AnalyzeWithClause(ctx context.Context, rm *rmeta.RoutingMetadataContext, withClause []*lyx.CommonTableExpr) error {
+	for _, cte := range withClause {
 		rm.CteNames[cte.Name] = struct{}{}
 		switch qq := cte.SubQuery.(type) {
 		case *lyx.ValueClause:
@@ -306,10 +302,8 @@ func AnalyzeWithClause(ctx context.Context, rm *rmeta.RoutingMetadataContext, Wi
 		case *lyx.Select:
 			/* Check that with CTE has plain aux values in from. */
 			if len(qq.FromClause) == 1 {
-				switch jE := qq.FromClause[0].(type) {
-				case *lyx.JoinExpr:
-					switch rv := jE.Larg.(type) {
-					case *lyx.RangeVar:
+				if jE, typeMatched := qq.FromClause[0].(*lyx.JoinExpr); typeMatched {
+					if rv, typeMatched := jE.Larg.(*lyx.RangeVar); typeMatched {
 						for auxValKey, val := range rm.AuxValues {
 							if auxValKey.CTEName == rv.RelationName {
 								rm.AuxValues[rmeta.AuxValuesKey{

@@ -395,8 +395,7 @@ func (s *QueryStateExecutorImpl) ProcCopyPrepare(ctx context.Context, stmt *lyx.
 
 	var relname *rfqn.RelationFQN
 
-	switch q := stmt.TableRef.(type) {
-	case *lyx.RangeVar:
+	if q, typeMatched := stmt.TableRef.(*lyx.RangeVar); typeMatched {
 		relname = rfqn.RelationFQNFromRangeRangeVar(q)
 	}
 	// Read delimiter from COPY options
@@ -753,7 +752,7 @@ func (s *QueryStateExecutorImpl) copyFromExecutor() error {
 }
 
 // TODO : unit tests
-func (s *QueryStateExecutorImpl) executeSlicePrepare(qd *QueryDesc, P plan.Plan, _ bool) error {
+func (s *QueryStateExecutorImpl) executeSlicePrepare(qd *QueryDesc, p plan.Plan, _ bool) error {
 
 	s.Reset()
 	/* XXX: refactor this into ExecutorReset */
@@ -765,39 +764,36 @@ func (s *QueryStateExecutorImpl) executeSlicePrepare(qd *QueryDesc, P plan.Plan,
 
 	implicitTx := false
 
-	if P != nil {
+	if p != nil {
 
-		stmt := P.Stmt()
+		stmt := p.Stmt()
 
 		serv := s.Client().Server()
 
 		if serv == nil {
 			/* serv == nil only if plan is purely virtual */
 
-			_, ok := P.(*plan.VirtualPlan)
+			_, ok := p.(*plan.VirtualPlan)
 			if !ok {
 				return fmt.Errorf("client %p is out of transaction sync with router", s.Client())
 			}
 
-			if P.Subplan() != nil {
+			if p.Subplan() != nil {
 				return fmt.Errorf("client %p is out of transaction sync with router", s.Client())
 			}
 		}
 
-		if stmt != nil {
-			switch stmt.(type) {
-			case *lyx.Copy:
+		if _, typeMatched := stmt.(*lyx.Copy); typeMatched {
 
-				spqrlog.Zero.Debug().Str("txstatus", serv.TxStatus().String()).Msg("prepared copy state")
+			spqrlog.Zero.Debug().Str("txstatus", serv.TxStatus().String()).Msg("prepared copy state")
 
-				s.es.copyStmt = stmt
+			s.es.copyStmt = stmt
 
-				if serv.TxStatus() == txstatus.TXIDLE {
-					implicitTx = true
-				}
+			if serv.TxStatus() == txstatus.TXIDLE {
+				implicitTx = true
 			}
 		}
-		if P.Subplan() != nil {
+		if p.Subplan() != nil {
 			if serv.TxStatus() == txstatus.TXIDLE {
 				implicitTx = true
 			}

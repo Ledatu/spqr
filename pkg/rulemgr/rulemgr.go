@@ -26,10 +26,10 @@ type RulesMgrImpl struct {
 }
 
 // TODO : unit tests
-func (F *RulesMgrImpl) Reload(frules []*config.FrontendRule, brules []*config.BackendRule) {
+func (r *RulesMgrImpl) Reload(frules []*config.FrontendRule, brules []*config.BackendRule) {
 	mapFR, mapBE, defaultFR, defaultBE := parseRules(frules, brules)
-	F.mu.Lock()
-	defer F.mu.Unlock()
+	r.mu.Lock()
+	defer r.mu.Unlock()
 
 	fe := &MgrImpl[config.FrontendRule]{
 		rule: mapFR,
@@ -76,18 +76,18 @@ func (F *RulesMgrImpl) Reload(frules []*config.FrontendRule, brules []*config.Ba
 		},
 	}
 
-	F.fe = fe
-	F.be = be
+	r.fe = fe
+	r.be = be
 }
 
 // TODO : unit tests
-func (F *RulesMgrImpl) MatchKeyFrontend(key route.Key) (*config.FrontendRule, error) {
-	return F.fe.MatchKey(key, "frontend rules")
+func (r *RulesMgrImpl) MatchKeyFrontend(key route.Key) (*config.FrontendRule, error) {
+	return r.fe.MatchKey(key, "frontend rules")
 }
 
 // TODO : unit tests
-func (F *RulesMgrImpl) MatchKeyBackend(key route.Key) (*config.BackendRule, error) {
-	return F.be.MatchKey(key, "backend rules")
+func (r *RulesMgrImpl) MatchKeyBackend(key route.Key) (*config.BackendRule, error) {
+	return r.be.MatchKey(key, "backend rules")
 }
 
 type MgrImpl[T any] struct {

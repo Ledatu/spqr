@@ -386,8 +386,7 @@ func Combine(p1, p2 Plan) Plan {
 		Interface("plan2", p2).
 		Msg("combine two plans")
 
-	switch v := p1.(type) {
-	case *DataRowFilter:
+	if v, ok := p1.(*DataRowFilter); ok {
 		return &DataRowFilter{
 			SubPlan: Combine(v.SubPlan, p2),
 		}

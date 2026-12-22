@@ -179,13 +179,14 @@ func (s *Shard) parseHosts() {
 	for _, rawHost := range s.RawHosts {
 		host := Host{}
 		parts := strings.Split(rawHost, ":")
-		if len(parts) > 3 {
+		switch {
+		case len(parts) > 3:
 			log.Printf("invalid host format: expected 'host:port:availability_zone', got '%s'", rawHost)
 			continue
-		} else if len(parts) == 3 {
+		case len(parts) == 3:
 			host.AZ = parts[2]
 			host.Address = fmt.Sprintf("%s:%s", parts[0], parts[1])
-		} else {
+		default:
 			host.Address = rawHost
 		}
 
@@ -343,7 +344,7 @@ func validateRouterConfig(cfg *Router) error {
 			return spqrerror.Newf(spqrerror.SPQR_CONFIG_ERROR, "No auth rule provided for frontend rule \"%s.%s\"", rule.Usr, rule.DB)
 		}
 		if rule.PoolMode == PoolModeSession && len(cfg.ShardMapping) > 1 {
-			return spqrerror.New(spqrerror.SPQR_CONFIG_ERROR, "session pooling makes sence only for single-shard (balancer) deployment")
+			return spqrerror.New(spqrerror.SPQR_CONFIG_ERROR, "session pooling makes sense only for single-shard (balancer) deployment")
 		}
 		switch rule.AuthRule.Method {
 		case AuthGSS:
