@@ -669,3 +669,5 @@ yylex
 zerolog
 ZWQy
 Footprinter
+gocritic
+govet
